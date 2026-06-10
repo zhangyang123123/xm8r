@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/public/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>生财有道 - 模拟理财养成游戏</title>
+    <link rel="stylesheet" href="/src/style.css">
+  </head>
+  <body>
+    <div id="app">
+
+      <div id="titleScreen" class="title-screen">
+        <div class="title-content">
+          <div class="title-icon-large">💰</div>
+          <h1 class="game-title-large">生财有道</h1>
+          <p class="game-subtitle">模拟理财养成游戏</p>
+          <p class="game-desc">在5年内让你的10万本金增值到100万！</p>
+
+          <div class="title-buttons">
+            <button id="newGameBtn" class="title-btn title-btn-primary">
+              <span class="btn-icon">🎮</span>
+              <span>新游戏</span>
+            </button>
+            <button id="continueBtn" class="title-btn title-btn-secondary">
+              <span class="btn-icon">▶️</span>
+              <span>继续游戏</span>
+            </button>
+            <button id="loadGameBtn" class="title-btn title-btn-tertiary">
+              <span class="btn-icon">📂</span>
+              <span>载入存档</span>
+            </button>
+          </div>
+
+          <div class="title-footer">
+            <p>💡 游戏进度会自动保存，关闭浏览器后也不会丢失</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="gameScreen" class="game-container" style="display: none;">
+        <header class="game-header">
+          <div class="header-left">
+            <h1 class="game-title">
+              <span class="title-icon">💰</span>
+              生财有道
+              <span class="title-sub">模拟理财养成</span>
+            </h1>
+          </div>
+          <div class="header-right">
+            <div class="round-badge">
+              <span class="round-label">🗓️</span>
+              <span id="roundDisplay">第 0 / 60 月</span>
+            </div>
+            <button id="saveBtn" class="icon-btn" title="手动存档">💾</button>
+            <button id="loadBtn" class="icon-btn" title="读取存档">📂</button>
+            <button id="titleBtn" class="icon-btn" title="返回标题">🏠</button>
+            <button id="soundToggle" class="icon-btn" title="音效开关">🔊</button>
+            <button id="restartBtn" class="icon-btn" title="重新开始">🔄</button>
+          </div>
+        </header>
+
+        <section class="total-assets-section">
+          <div class="total-assets-card">
+            <div class="total-label">总资产</div>
+            <div id="totalAssetsDisplay" class="total-value">¥10.00万</div>
+            <div class="goal-bar-container">
+              <div class="goal-bar">
+                <div id="goalProgress" class="goal-progress" style="width: 10%"></div>
+              </div>
+              <div id="goalText" class="goal-text">目标: ¥100.00万 (10.0%)</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="main-grid">
+          <section class="panel charts-panel">
+            <h2 class="panel-title">
+              <span class="panel-icon">📊</span>
+              资产变化趋势
+            </h2>
+            <div class="chart-container line-chart-container">
+              <canvas id="lineChart"></canvas>
+            </div>
+
+            <h2 class="panel-title" style="margin-top: 24px;">
+              <span class="panel-icon">🥧</span>
+              资产分布
+            </h2>
+            <div class="pie-section">
+              <div class="chart-container pie-chart-container">
+                <canvas id="pieChart"></canvas>
+              </div>
+              <div class="pie-legend">
+                <div class="legend-item">
+                  <span class="legend-color" style="background: #4CAF50"></span>
+                  <span class="legend-name">🏦 活期存款</span>
+                  <span id="overviewCash" class="legend-value">¥10.00万</span>
+                  <span id="percentCash" class="legend-percent">100.0%</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color" style="background: #2196F3"></span>
+                  <span class="legend-name">📜 定期理财</span>
+                  <span id="overviewFixed" class="legend-value">¥0.00</span>
+                  <span id="percentFixed" class="legend-percent">0.0%</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color" style="background: #FF9800"></span>
+                  <span class="legend-name">📈 股票基金</span>
+                  <span id="overviewStock" class="legend-value">¥0.00</span>
+                  <span id="percentStock" class="legend-percent">0.0%</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-color" style="background: #E91E63"></span>
+                  <span class="legend-name">🚀 创业项目</span>
+                  <span id="overviewVenture" class="legend-value">¥0.00</span>
+                  <span id="percentVenture" class="legend-percent">0.0%</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel action-panel">
+            <h2 class="panel-title">
+              <span class="panel-icon">🎮</span>
+              投资操作
+            </h2>
+            <div class="cash-info">
+              <span id="cashAvailable">可用: ¥10.00万</span>
+            </div>
+
+            <div class="asset-cards">
+              <div class="asset-card" style="border-top: 4px solid #2196F3;">
+                <div class="asset-card-header">
+                  <span class="asset-icon">📜</span>
+                  <span class="asset-name">定期理财</span>
+                  <span id="return-fixed" class="asset-return">--</span>
+                </div>
+                <div class="asset-desc">锁定3个月，收益稳定</div>
+                <div class="asset-balance" id="balance-fixed">¥0.00</div>
+                <div id="lock-info" class="lock-info" style="display:none;"></div>
+                <div class="asset-input-row">
+                  <input type="number" id="input-fixed" class="asset-input" placeholder="金额" min="0" step="1000" />
+                  <button id="invest-fixed" class="btn btn-invest">投资</button>
+                  <button id="withdraw-fixed" class="btn btn-withdraw">取出</button>
+                </div>
+              </div>
+
+              <div class="asset-card" style="border-top: 4px solid #FF9800;">
+                <div class="asset-card-header">
+                  <span class="asset-icon">📈</span>
+                  <span class="asset-name">股票基金</span>
+                  <span id="return-stock" class="asset-return">--</span>
+                </div>
+                <div class="asset-desc">波动大，有涨有跌</div>
+                <div class="asset-balance" id="balance-stock">¥0.00</div>
+                <div class="asset-input-row">
+                  <input type="number" id="input-stock" class="asset-input" placeholder="金额" min="0" step="1000" />
+                  <button id="invest-stock" class="btn btn-invest">投资</button>
+                  <button id="withdraw-stock" class="btn btn-withdraw">取出</button>
+                </div>
+              </div>
+
+              <div class="asset-card" style="border-top: 4px solid #E91E63;">
+                <div class="asset-card-header">
+                  <span class="asset-icon">🚀</span>
+                  <span class="asset-name">创业项目</span>
+                  <span id="return-venture" class="asset-return">--</span>
+                </div>
+                <div class="asset-desc">高风险高回报</div>
+                <div class="asset-balance" id="balance-venture">¥0.00</div>
+                <div class="asset-input-row">
+                  <input type="number" id="input-venture" class="asset-input" placeholder="金额" min="0" step="1000" />
+                  <button id="invest-venture" class="btn btn-invest">投资</button>
+                  <button id="withdraw-venture" class="btn btn-withdraw">取出</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="next-month-container">
+              <button id="nextMonthBtn" class="btn-next-month">
+                <span>⏭️ 进入下一个月</span>
+              </button>
+              <div id="eventCountdown" class="event-countdown">下一个事件: 3 个月后</div>
+              <div id="saveIndicator" class="save-indicator" style="display:none;">
+                <span>💾 已自动保存</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="tip-section">
+          <div class="tip-card">
+            <span class="tip-icon">💡</span>
+            <div id="tipContent" class="tip-content">
+              "不要把鸡蛋放在同一个篮子里"——分散投资是降低风险的有效方法。
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="saveModal" class="modal-overlay">
+        <div class="modal save-modal">
+          <div class="modal-header">
+            <span id="saveModalTitle" class="modal-title">选择存档位</span>
+            <button id="saveModalClose" class="modal-close-btn">×</button>
+          </div>
+          <div class="modal-body">
+            <div id="saveSlotList" class="save-slot-list">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="eventModal" class="modal-overlay">
+        <div class="modal event-modal">
+          <div class="modal-header event-modal-header">
+            <span id="eventTitle" class="modal-title">事件名称</span>
+          </div>
+          <div class="modal-body">
+            <p id="eventDescription" class="event-description">事件描述</p>
+            <div id="eventChoices" class="event-choices"></div>
+            <div id="eventResult" class="event-result" style="display:none;"></div>
+          </div>
+          <div class="modal-footer">
+            <button id="eventCloseBtn" class="btn btn-primary">知道了</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="gameOverModal" class="modal-overlay">
+        <div class="modal game-over-modal">
+          <div class="game-over-icon" id="gameOverIcon">🎉</div>
+          <h2 id="gameOverTitle" class="game-over-title">游戏结束</h2>
+          <p id="gameOverMessage" class="game-over-message">恭喜完成游戏！</p>
+          <div class="final-assets">
+            <div class="final-label">最终资产</div>
+            <div id="finalAssets" class="final-value">¥0.00</div>
+          </div>
+          <div class="modal-footer">
+            <button id="backToTitleBtn" class="btn btn-secondary btn-large">🏠 返回标题</button>
+            <button id="restartBtnEnd" class="btn btn-primary btn-large">🔄 再玩一次</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="confirmModal" class="modal-overlay">
+        <div class="modal confirm-modal">
+          <div class="modal-header">
+            <span id="confirmTitle" class="modal-title">确认</span>
+          </div>
+          <div class="modal-body">
+            <p id="confirmMessage" class="confirm-message">确定要执行此操作吗？</p>
+          </div>
+          <div class="modal-footer">
+            <button id="confirmCancelBtn" class="btn btn-secondary">取消</button>
+            <button id="confirmOkBtn" class="btn btn-primary">确定</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="toast" class="toast" style="display:none;"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
